@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://gitviews.com",
+  output: "server",
   integrations: [
     react(),
     sitemap({
