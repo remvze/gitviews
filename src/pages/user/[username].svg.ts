@@ -3,12 +3,16 @@ export const prerender = false;
 import type { APIRoute } from "astro";
 
 import { generateBadge } from "@/lib/badge";
-import { incrementUserViews } from "@/services/user.service";
+import { isGitHubCamoRequest } from "@/lib/request";
+import { getUserViews, incrementUserViews } from "@/services/user.service";
 import { incrementTotal } from "@/services/stats.service";
 
 export const GET: APIRoute = async ({ request, params }) => {
   const username = params.username!;
-  const views = await incrementUserViews(username);
+  const shouldIncrement = isGitHubCamoRequest(request);
+  const views = shouldIncrement
+    ? await incrementUserViews(username)
+    : await getUserViews(username);
 
   const { searchParams } = new URL(request.url);
 
@@ -27,7 +31,7 @@ export const GET: APIRoute = async ({ request, params }) => {
     labelColor,
   });
 
-  await incrementTotal();
+  if (shouldIncrement) await incrementTotal();
 
   return new Response(badge, {
     headers: {
@@ -35,6 +39,7 @@ export const GET: APIRoute = async ({ request, params }) => {
       "Cache-Control": "no-cache, no-store, must-revalidate",
       Pragma: "no-cache",
       Expires: "0",
+      "X-Robots-Tag": "noindex",
     },
   });
 };

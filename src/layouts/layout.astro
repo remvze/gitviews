@@ -1,16 +1,8 @@
 ---
 import "@/styles/global.css";
-import "@fontsource-variable/inter-tight";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/400-italic.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/500-italic.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/400-italic.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/500-italic.css";
 
 interface Props {
+  canonical?: string;
   description?: string;
   og?: string;
   title?: string;
@@ -18,17 +10,47 @@ interface Props {
 
 const title = Astro.props.title
   ? `${Astro.props.title} — GitViews`
-  : "GitViews: GitHub Profile & Repo View Counter";
-
+  : "GitViews — Free GitHub Profile & Repository View Counter";
 const description =
   Astro.props.description ||
-  "Super simple counter for your GitHub profile and project visits.";
-
+  "Create a free, customizable view counter badge for your GitHub profile or repositories. No signup required and fully open source.";
 const og = Astro.props.og || "/og.png";
+const site = Astro.site || new URL("https://gitviews.com");
+const canonical = new URL(Astro.props.canonical || Astro.url.pathname, site);
+const ogImage = new URL(og, site);
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site.href}#website`,
+      name: "GitViews",
+      alternateName: "gitviews.com",
+      url: site.href,
+    },
+    {
+      "@type": ["SoftwareApplication", "WebApplication"],
+      "@id": `${site.href}#application`,
+      name: "GitViews",
+      url: site.href,
+      description,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires a modern web browser",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: 0,
+        priceCurrency: "USD",
+      },
+      sameAs: "https://github.com/remvze/gitviews",
+    },
+  ],
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width" name="viewport" />
@@ -39,18 +61,27 @@ const og = Astro.props.og || "/og.png";
     <title>{title}</title>
     <meta content={title} name="title" />
     <meta content={description} name="description" />
+    <meta content="index, follow, max-image-preview:large" name="robots" />
+    <link href={canonical} rel="canonical" />
 
     <meta content={title} property="og:title" />
     <meta content={description} property="og:description" />
     <meta content="GitViews" property="og:site_name" />
-    <meta content="https://gitviews.com/" property="og:url" />
+    <meta content={canonical} property="og:url" />
     <meta content="website" property="og:type" />
-    <meta content={`https://gitviews.com${og}`} property="og:image" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta content={ogImage} property="og:image" />
+    <meta content="GitViews badge builder and GitHub view counter" property="og:image:alt" />
 
+    <meta content="summary_large_image" name="twitter:card" />
+    <meta content={title} name="twitter:title" />
+    <meta content={description} name="twitter:description" />
+    <meta content={ogImage} name="twitter:image" />
+    <meta content="GitViews badge builder and GitHub view counter" name="twitter:image:alt" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <link href="/sitemap-index.xml" rel="sitemap" />
   </head>
-  <body>
+  <body class="min-h-screen antialiased">
     <slot />
   </body>
 </html>

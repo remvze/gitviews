@@ -103,6 +103,9 @@ Controls the overall badge style.
 - `for-the-badge`
 - `social`
 - `plastic`
+- `modern`
+- `modern-square`
+- `modern-outline`
 
 **Example:**
 

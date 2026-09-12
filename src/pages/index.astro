@@ -2,8 +2,15 @@
 export const prerender = false;
 
 import Layout from "@/layouts/layout.astro";
+import Benefits from "@/components/benefits.astro";
+import CounterTypes from "@/components/counter-types.astro";
+import GridSeparator from "@/components/grid-separator.astro";
 import Hero from "@/components/hero.astro";
-import { Container } from "@/components/container";
+import HowItWorks from "@/components/how-it-works.astro";
+import Migration from "@/components/migration.astro";
+import OpenSourceCta from "@/components/open-source-cta.astro";
+import SiteFooter from "@/components/site-footer.astro";
+import SiteHeader from "@/components/site-header.astro";
 
 import { getTotal } from "@/services/stats.service";
 
@@ -11,7 +18,17 @@ const views = await getTotal();
 ---
 
 <Layout>
-  <Container>
+  <SiteHeader />
+  <main class="mx-auto w-[min(90%,64rem)]">
     <Hero views={views} />
-  </Container>
+    <Benefits />
+    <HowItWorks />
+    <GridSeparator />
+    <CounterTypes />
+    <GridSeparator />
+    <Migration />
+    <GridSeparator />
+    <OpenSourceCta />
+  </main>
+  <SiteFooter />
 </Layout>
