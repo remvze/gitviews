@@ -1,4 +1,4 @@
-# GitViews ✨
+# GitViews
 
 > Super simple GitHub view counter.
 
